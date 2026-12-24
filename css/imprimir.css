@@ -1,0 +1,13 @@
+/* PDF: se imprime solo el contenido, en horizontal. */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #lateral, #inferior, .botonera, .chips, .filtro select, .filtro::after, .filtros .enlace, #toasts { display: none !important; }
+  #contenido { margin: 0; padding: 0; }
+  .filtro { min-height: 0; padding: 0 12px 0 0; border: 0; }
+  .tabla-marco { overflow: visible; }
+  .tabla { font-size: 9px; } .tabla th { font-size: 8.5px; } .tabla small, .falta, .llegaste { font-size: 8px; }
+  .tabla th, .tabla td { padding: 4px 5px; }
+  .celda-avance { min-width: 80px; grid-template-columns: minmax(36px, 1fr) 34px; }
+  .responsable { break-inside: avoid; }
+}

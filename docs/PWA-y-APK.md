@@ -5,7 +5,7 @@ Ruta para que los asesores instalen la app de fuerza de ventas en su celular.
 1. **PWA**: la misma página, instalable desde el navegador. No pasa por ninguna tienda.
 2. **APK**: un paquete Android que abre esa misma PWA a pantalla completa (TWA, *Trusted Web Activity*). No se reescribe la app: al actualizar la página, se actualiza el contenido del APK.
 
-Este documento es solo la guía. La app todavía no está construida. Requisitos externos revisados el 24-dic-2026.
+La página de la app ya está en este repositorio; falta publicarla y conectarla al servidor. Requisitos externos revisados el 24-dic-2026.
 
 ## Decisiones antes de programar
 
@@ -18,13 +18,13 @@ Este documento es solo la guía. La app todavía no está construida. Requisitos
 
 | Requisito | Estado |
 |---|---|
-| Página de la app (`index.html`, `css/`, `js/`) | Falta |
+| Página de la app (`index.html`, `css/`, `js/`) | Listo |
 | HTTPS | Falta activar GitHub Pages, que ya lo incluye |
-| `manifest.json` | Falta |
-| `sw.js` (service worker) y su registro | Falta |
-| Íconos de 192 × 192 y 512 × 512 | Falta |
-| Ícono de 512 × 512 adaptable (*maskable*) | Falta, recomendado |
-| Ícono de 180 × 180 para iPhone | Falta, recomendado |
+| `manifest.json` | Listo |
+| `sw.js` (service worker) y su registro | Listo |
+| Íconos de 192 × 192 y 512 × 512 | Listo |
+| Ícono de 512 × 512 adaptable (*maskable*) | Listo |
+| Ícono de 180 × 180 para iPhone | Listo |
 
 ## Parte 1. PWA
 
