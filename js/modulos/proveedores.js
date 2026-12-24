@@ -23,12 +23,33 @@ window.Proveedores = (() => {
     });
   }
   const listaCondiciones = (l) => condiciones(l).map((c) => `<div class="item"><div><b>${esc(c[0])}</b><small>${esc(c[1])}</small></div>${premio(c[2], "ritmo")}</div>`).join("") || nada("Este mes no tiene premios publicados.");
-  const productos = (l) => l.productos.map((p) => `<span title="${esc(p[1])}">${esc(p[0])}</span>`).join(", ");
+  const codigos = (lista) => lista.map((p) => `<span title="${esc(p[1])}">${esc(p[0])}</span>`).join(", ");
+
+  // Líneas que no suman a la venta pero cuentan para sus premios, como la masilla en Volcán. Cada una va en su columna.
+  const apoyos = (l) => l.apoyos || [];
+  const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const deApoyo = (f, a) => f.apoyos?.[a.id] || 0;
+  const tituloVenta = (l) => (/^(placas|latas)$/.test(l.unidad) ? mayuscula(l.unidad) : `Venta (${l.unidad})`);
+  const propia = (l) => (/^Venta/.test(tituloVenta(l)) ? l.nombre : tituloVenta(l));
+  const productos = (l) => (apoyos(l).length ? `${propia(l)}: ` : "") + codigos(l.productos) + apoyos(l).map((a) => `<br>${esc(mayuscula(a.nombre))}: ${codigos(a.productos)}`).join("");
+
+  // Mínimos que pide el ranking para pagar. null si el mes no pide ninguno.
+  const reglasMinimo = (l) => l.reglas.filter((r) => r.tipo === "RANKING" && (r.minimo || (r.base && r.minimo_base)));
+  function faltaMinimo(l, f) {
+    const lista = reglasMinimo(l);
+    if (!lista.length || !f.puesto) return null;
+    const r = lista.find((x) => f.puesto >= x.desde && f.puesto <= (x.hasta || x.desde)) || lista[lista.length - 1];
+    const a = apoyos(l).find((x) => x.id === r.base);
+    if (r.base && r.minimo_base && !a) return null; // El servidor todavía no manda la segunda condición.
+    return [[r.minimo - f.venta, l.unidad], [a ? r.minimo_base - deApoyo(f, a) : 0, a ? "de " + a.nombre : ""]].filter((x) => x[0] > 0);
+  }
+  const textoMinimo = (l, f) => { const x = faltaMinimo(l, f); return !x ? "" : x.length ? "Faltan " + x.map(([n, u]) => num(n) + " " + u).join(" y ") : "Cumple"; };
 
   function vistaEquipo(c, l) {
     const { ctx } = E.datos, e = l.equipo, filas = E.filtrar(l.filas);
     const cols = [{ id: "nombre", titulo: "Asesor", clase: "crece", valor: (f) => f.nombre, html: (f) => `<a href="#proveedores/${l.id}/${encodeURIComponent(f.asesor)}">${esc(f.nombre)}</a>` },
-      { id: "venta", titulo: "Venta", clase: "num", valor: (f) => f.venta, html: (f) => num(f.venta) }];
+      { id: "venta", titulo: tituloVenta(l), clase: "num", valor: (f) => f.venta, html: (f) => num(f.venta) },
+      ...apoyos(l).map((a) => ({ id: "apoyo-" + a.id, titulo: mayuscula(a.nombre), clase: "num", valor: (f) => deApoyo(f, a), html: (f) => num(deApoyo(f, a)) }))];
     if (l.conRanking) cols.unshift({ id: "puesto", titulo: "Puesto", clase: "n", valor: (f) => f.puesto });
     if (l.conMeta) cols.push(
       { id: "meta", titulo: "Meta", clase: "num", valor: (f) => f.meta, html: (f) => num(f.meta) },
@@ -36,9 +57,10 @@ window.Proveedores = (() => {
       { id: "avance", titulo: "Avance", valor: (f) => f.avance, html: (f) => (f.meta ? `<span class="celda-avance">${barra(f.avance, ctx.ritmo)}<span>${pct(f.avance)}</span></span>` : "") },
       { id: "estado", titulo: "Estado", valor: (f) => f.estado, html: (f) => estado(f.estado) });
     else cols.push({ id: "cierre", titulo: "A este ritmo cierra en", clase: "num", valor: (f) => redondear(proyeccion(f.venta)), html: (f) => num(redondear(proyeccion(f.venta))) });
+    if (reglasMinimo(l).length) cols.push({ id: "minimo", titulo: "Mínimo para el premio", valor: (f) => textoMinimo(l, f), html: (f) => { const t = textoMinimo(l, f); return t === "Cumple" ? '<span class="llegaste">Cumple</span>' : `<span class="falta">${esc(t)}</span>`; } });
     if (l.conRanking) cols.push({ id: "premio", titulo: "Premio ranking", clase: "num", valor: (f) => f.premioRanking, html: (f) => (f.premioRanking ? soles(f.premioRanking) : "") });
     c.innerHTML = window.App.cabecera(l.nombre, { filtros: "periodo local", exportar: true, presentar: true }) + selector(l) +
-      `<div class="cards">${card("Venta del mes", num(e.venta, 0), l.unidad)}${e.meta ? card("Meta grupal", num(e.meta, 0), e.venta < e.meta ? "Faltan " + num(e.meta - e.venta, 0) : "Meta superada") + card("Avance", pct(e.avance), "Ritmo esperado " + pct(ctx.ritmo)) : ""}${ctx.cerrado ? "" : card("A este ritmo cierra en", num(redondear(proyeccion(e.venta)), 0), l.unidad)}</div>
+      `<div class="cards">${card(apoyos(l).length ? `${propia(l)} del mes` : "Venta del mes", num(e.venta, 0), l.unidad)}${apoyos(l).map((a) => card(`${mayuscula(a.nombre)} del mes`, num(l.filas.reduce((t, f) => t + deApoyo(f, a), 0), 0), a.unidad)).join("")}${e.meta ? card("Meta grupal", num(e.meta, 0), e.venta < e.meta ? "Faltan " + num(e.meta - e.venta, 0) : "Meta superada") + card("Avance", pct(e.avance), "Ritmo esperado " + pct(ctx.ritmo)) : ""}${ctx.cerrado ? "" : card("A este ritmo cierra en", num(redondear(proyeccion(e.venta)), 0), l.unidad)}</div>
       <div class="dos-columnas"><section>${tabla({ id: "prov", columnas: cols, filas, numerar: !l.conRanking })}</section>
       <aside><div class="titulo-lista"><h2>Condiciones de ${ctx.nombreMes.toLowerCase()}</h2></div>${listaCondiciones(l)}<h2 class="separado">Productos que suman</h2><p class="codigos">${productos(l)}</p></aside></div>`;
   }
@@ -54,10 +76,11 @@ window.Proveedores = (() => {
     const vistas = {
       avance: () => `<p class="gris sin-margen">${esc(l.nombre)}, ${d.ctx.nombreMes.toLowerCase()}</p>
         <p class="cifra">${num(f.venta)} <small>${f.meta ? "de " + num(f.meta) + " " : ""}${esc(l.unidad)}</small></p>
+        ${apoyos(l).map((a) => { const r = reglasMinimo(l).find((x) => x.base === a.id); return `<p class="gris sin-margen">${esc(mayuscula(a.nombre))}: <b>${num(deApoyo(f, a))}</b>${r?.minimo_base ? " de " + num(r.minimo_base) : ""} ${esc(a.unidad)}</p>`; }).join("")}
         ${f.meta ? barra(f.avance, d.ctx.ritmo) + `<div class="fila-doble gris"><span>${pct(f.avance)} de la meta</span><span>Ritmo esperado ${pct(d.ctx.ritmo)}</span></div>` : ""}
         ${d.ctx.cerrado ? "" : `<div class="cards cards-dos">${f.meta && quedan ? card("Necesitas por día", num(Math.ceil(f.falta / quedan)), f.falta ? `Quedan ${quedan} días` : "Ya llegaste") : ""}${card("A este ritmo cierras en", num(redondear(proyeccion(f.venta))), l.unidad)}</div>`}
         <h2>Qué puedes ganar</h2>${mis.map(window.Incentivos.item).join("") || nada("Este mes no tiene premios publicados.")}`,
-      condiciones: () => `<h2>Condiciones de ${d.ctx.nombreMes.toLowerCase()}</h2>${listaCondiciones(l)}<h2>Productos que suman</h2>${l.productos.map((p) => `<div class="item"><div><b>${esc(p[1] || "Código " + p[0])}</b><small>${esc(p[0])}</small></div></div>`).join("")}`,
+      condiciones: () => `<h2>Condiciones de ${d.ctx.nombreMes.toLowerCase()}</h2>${listaCondiciones(l)}<h2>Productos que suman</h2>${[...l.productos, ...apoyos(l).flatMap((a) => a.productos)].map((p) => `<div class="item"><div><b>${esc(p[1] || "Código " + p[0])}</b><small>${esc(p[0])}</small></div></div>`).join("")}`,
       clientes: () => listaClientes(l, asesor)
     };
     c.innerHTML = `<div class="angosto"><header class="cabecera"><a class="boton-icono" href="#${ajeno ? "proveedores/" + l.id : "proveedores"}" aria-label="Volver">${window.Icono("atras")}</a><h1>${esc(l.nombre)}</h1><span class="empuja"></span>${estado(f.estado)}</header>
@@ -92,8 +115,8 @@ window.Proveedores = (() => {
 
   function exportar() {
     const l = E.linea(actual()) || E.datos.lineas[0];
-    return { nombre: l.nombre, hojas: [{ nombre: l.nombre, filas: [["Puesto", "Asesor", "Local", "Venta (" + l.unidad + ")", "Meta", "Diferencia", "Avance", "Estado", "Premio ranking S/"],
-      ...E.filtrar(l.filas).map((f) => [f.puesto, f.nombre, f.local, f.venta, f.meta, f.meta ? f.venta - f.meta : "", { pct: f.avance }, f.estado, f.premioRanking || ""])] }] };
+    return { nombre: l.nombre, hojas: [{ nombre: l.nombre, filas: [["Puesto", "Asesor", "Local", tituloVenta(l), ...apoyos(l).map((a) => mayuscula(a.nombre)), "Meta", "Diferencia", "Avance", "Estado", "Premio ranking S/"],
+      ...E.filtrar(l.filas).map((f) => [f.puesto, f.nombre, f.local, f.venta, ...apoyos(l).map((a) => deApoyo(f, a)), f.meta, f.meta ? f.venta - f.meta : "", { pct: f.avance }, f.estado, f.premioRanking || ""])] }] };
   }
   return {
     id: "proveedores", titulo: "Proveedores", icono: "proveedores", visible: () => true, pintar, exportar,
