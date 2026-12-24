@@ -1,6 +1,6 @@
 // Service worker: red primero, copia guardada si no hay conexión.
 const PREFIJO = "ventas-";
-const CACHE = PREFIJO + "v2"; // Subir el número al cambiar la lista ARCHIVOS.
+const CACHE = PREFIJO + "v3"; // Subir el número al cambiar la lista ARCHIVOS.
 const ARCHIVOS = [
   "./",
   "css/base.css",
@@ -37,7 +37,7 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (e) => {
@@ -56,7 +56,8 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const r = await fetch(request);
+      // GitHub Pages deja guardar cada archivo 10 minutos; así siempre se pregunta si hay uno nuevo.
+      const r = await fetch(request, { cache: "no-cache" });
       if (r.ok) e.waitUntil(cache.put(request, r.clone()));
       return r;
     } catch {
