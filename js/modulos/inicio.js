@@ -20,7 +20,7 @@ window.Inicio = (() => {
     const filas = d.lineas.map((l) => ({ l, f: l.filas.find((x) => x.asesor === asesor) })).filter((x) => x.f && x.f.meta);
     const nombre = d.lineas.flatMap((l) => l.filas).find((f) => f.asesor === asesor)?.nombre || d.usuario.nombre;
     const pend = d.alertas.filter((a) => a.estado !== "ATENDIDA").length;
-    const cerca = (d.incentivos[asesor] || []).filter((i) => !i.logrado && !i.concepto.startsWith("Meta grupal")).sort((a, b) => a.cerca - b.cerca)[0];
+    const cerca = (d.incentivos[asesor] || []).filter((i) => !i.logrado && !/^(Meta grupal|Ranking)/.test(i.concepto) && i.cerca <= 0.5).sort((a, b) => a.cerca - b.cerca)[0];
     c.innerHTML = `<div class="angosto">
       <header class="cabecera"><h1>${propio ? "Hola, " + esc(nombre.split(" ")[0]) : esc(nombre)}</h1>
         ${propio ? `<a class="campana" href="#alertas" aria-label="Alertas: ${pend} pendientes">${window.Icono("alertas")}${pend ? `<b>${pend}</b>` : ""}</a>` : `<a class="enlace" href="#tablero">Volver al tablero</a>`}
