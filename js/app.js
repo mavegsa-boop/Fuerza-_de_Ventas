@@ -3,7 +3,7 @@ window.App = (() => {
   const { $, esperar, toast, filtro, filtrosPeriodo } = window.UI;
   const { esc, fecha } = window.Formato;
   const E = window.Estado;
-  const MODULOS = [window.Inicio, window.Tablero, window.Proveedores, window.Ranking, window.Incentivos, window.Metas, window.Ferreteria, window.Alertas, window.Asesores];
+  const MODULOS = [window.Inicio, window.Tablero, window.Proveedores, window.Ranking, window.Incentivos, window.Metas, window.Ferreteria, window.SocioEtex, window.Alertas, window.Asesores];
   let actual = null, ruta = [];
 
   const visibles = () => MODULOS.filter((m) => m.visible(E.datos.usuario));

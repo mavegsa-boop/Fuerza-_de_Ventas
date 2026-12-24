@@ -105,3 +105,10 @@
 .rangos-movil { display: flex; gap: 6px; }
 .rangos-movil span { flex: 1; text-align: center; font-size: 11px; font-weight: 500; padding: 4px 2px; border-radius: 6px; background: #f1f4f7; }
 .rangos-movil .llegaste { background: var(--llegaste); font-weight: 700; }
+
+/* Socio Etex */
+.busca { width: 230px; min-height: 34px; padding: 6px 11px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; font-size: 13px; }
+.razones { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 8px; }
+.razones legend { padding: 0 5px; font-size: 12px; font-weight: 600; }
+.razon { display: grid; grid-template-columns: 110px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.tabla .crece.socio { min-width: 210px; }

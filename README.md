@@ -1,6 +1,6 @@
 # Fuerza de Ventas
 
-Página de metas, avance, ranking, incentivos y ferretería. Funciona en PC y celular y se instala como app desde Chrome.
+Página de metas, avance, ranking, incentivos, ferretería y Socio Etex. Funciona en PC y celular y se instala como app desde Chrome.
 
 Aquí está solo la página. Los datos, las metas y los usuarios viven en Google Sheets y se piden a un Apps Script con sesión: **no subir a este repositorio archivos `.gs`, `.py`, metas ni ventas**, porque es público.
 

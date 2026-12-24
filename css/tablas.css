@@ -17,7 +17,7 @@
 .tirador { position: absolute; top: 0; right: -4px; width: 8px; height: 100%; cursor: col-resize; z-index: 1; }
 .celda-avance { display: grid; grid-template-columns: minmax(64px, 1fr) 40px; align-items: center; gap: 8px; min-width: 120px; text-align: right; }
 
-.llegaste { display: inline-block; padding: 2px 8px; border-radius: 5px; background: var(--llegaste); color: #134d25; font-weight: 700; font-size: 11px; }
+.llegaste { display: inline-block; white-space: nowrap; padding: 2px 8px; border-radius: 5px; background: var(--llegaste); color: #134d25; font-weight: 700; font-size: 11px; }
 .falta { color: var(--gris); font-size: 11px; }
 .rango small { display: block; }
 .rango div { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 1px 0; }
