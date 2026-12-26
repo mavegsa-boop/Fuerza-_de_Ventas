@@ -46,7 +46,7 @@ window.Ranking = (() => {
     return { nombre: "Ranking", hojas: E.datos.lineas.filter((l) => l.conRanking).map((l) => {
       const a = apoyoDe(l);
       const ps = l.filas.filter((f) => f.puesto), suma = (x) => ps.reduce((s, f) => s + (x(f) || 0), 0);
-      const total = ["Total (" + ps.length + " asesores)", "", suma((f) => f.venta), ...(a ? [suma((f) => f.apoyos?.[a.id])] : []), suma((f) => f.premioRanking)];
+      const total = ["Total", ps.length + " asesores", suma((f) => f.venta), ...(a ? [suma((f) => f.apoyos?.[a.id])] : []), suma((f) => f.premioRanking)];
       return { nombre: l.nombre, filas: [["Puesto", "Asesor", "Venta (" + l.unidad + ")", ...(a ? [a.titulo] : []), "Premio S/"], ...ps.map((f) => [f.puesto, f.nombre, f.venta, ...(a ? [f.apoyos?.[a.id] ?? ""] : []), f.premioRanking || ""]), total] };
     }) };
   }

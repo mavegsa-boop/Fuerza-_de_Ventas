@@ -10,16 +10,20 @@ window.Pdf = (() => {
 
   // Un total es una fila cuya primera celda empieza con "Total".
   const esTotal = (fila) => /^total/i.test(String(fila[0] ?? "").trim());
-  const celda = (c) => {
+  const moneda = new Intl.NumberFormat("es-PE", { style: "currency", currency: "PEN", minimumFractionDigits: 2 });
+  const celda = (c, esMoneda) => {
     if (c && typeof c === "object" && "pct" in c) return { txt: Math.round(c.pct * 100) + " %", num: true };
+    if (typeof c === "number" && esMoneda) return { txt: moneda.format(c), num: true };
     if (typeof c === "number") return { txt: nf.format(c), num: true };
     return { txt: x(c), num: false };
   };
 
   function seccion(h) {
     const [cab, ...cuerpo] = h.filas;
+    // Las columnas de premio (S/) van en formato moneda.
+    const esMon = cab.map((c) => /S\/|premio/i.test(String(c)));
     const cabecera = `<tr>${cab.map((c, i) => `<th class="${i > 0 && typeof cuerpo[0]?.[i] !== "string" ? "num" : ""}">${x(c)}</th>`).join("")}</tr>`;
-    const filas = cuerpo.map((f) => `<tr class="${esTotal(f) ? "total" : ""}">${f.map((c) => { const v = celda(c); return `<td class="${v.num ? "num" : ""}">${v.txt}</td>`; }).join("")}</tr>`).join("");
+    const filas = cuerpo.map((f) => `<tr class="${esTotal(f) ? "total" : ""}">${f.map((c, i) => { const v = celda(c, esMon[i]); return `<td class="${v.num ? "num" : ""}">${v.txt}</td>`; }).join("")}</tr>`).join("");
     return `<section><h2>${x(h.nombre)}</h2><table><thead>${cabecera}</thead><tbody>${filas}</tbody></table></section>`;
   }
 
@@ -32,7 +36,6 @@ window.Pdf = (() => {
     const html = (await cargar())
       .replaceAll("{{titulo}}", () => x(titulo))
       .replaceAll("{{periodo}}", () => x(periodo))
-      .replaceAll("{{fecha}}", () => x(new Date().toLocaleDateString("es-PE")))
       .replaceAll("{{secciones}}", () => hojas.map(seccion).join(""));
     w.document.open();
     w.document.write(html);
