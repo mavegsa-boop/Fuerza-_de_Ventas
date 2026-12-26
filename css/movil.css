@@ -18,6 +18,9 @@
   .cabecera-ancha [data-accion=presentar] { display: none; }
   .boton-icono { width: 44px; height: 44px; }
   .boton:not(.boton-chico), .chip, .filtro { min-height: 40px; }
+  .puestos li, .puestos-titulo { gap: 9px; padding-left: 4px; padding-right: 4px; }
+  .puesto-premio { width: 58px; }
+  .puestos-titulo .crece { padding-left: 31px; }
   .cards { gap: 10px; }
   .card { flex: 1 1 calc(50% - 5px); max-width: none; padding: 11px 13px; }
   .tabla { font-size: 12.5px; }
