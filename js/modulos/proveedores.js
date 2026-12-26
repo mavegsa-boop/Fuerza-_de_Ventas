@@ -10,7 +10,7 @@ window.Proveedores = (() => {
   function menu() {
     if (E.puede("ver_equipo")) return E.datos.lineas;
     const { ID, NOMBRE, datos } = window.Innovacion, base = datos(E.datos.usuario.asesor)?.linea.id;
-    return E.datos.lineas.filter((l) => !OCULTAS.includes(l.id)).flatMap((l) => (l.id === base ? [l, { id: ID, nombre: NOMBRE }] : [l]));
+    return E.datos.lineas.filter((l) => !OCULTAS.includes(l.id) && l.id !== ID).flatMap((l) => (l.id === base ? [l, { id: ID, nombre: NOMBRE }] : [l]));
   }
 
   const actual = () => window.App.sub() || "";
@@ -86,7 +86,7 @@ window.Proveedores = (() => {
         <p class="cifra">${num(f.venta)} <small>${f.meta ? "de " + num(f.meta) + " " : ""}${esc(l.unidad)}</small></p>
         ${apoyos(l).map((a) => { const r = reglasMinimo(l).find((x) => x.base === a.id); return `<p class="gris sin-margen">${esc(mayuscula(a.nombre))}: <b>${num(deApoyo(f, a))}</b>${r?.minimo_base ? " de " + num(r.minimo_base) : ""} ${esc(a.unidad)}</p>`; }).join("")}
         ${f.meta ? barra(f.avance, d.ctx.ritmo) + `<div class="fila-doble gris"><span>${pct(f.avance)} de la meta</span><span>Ritmo esperado ${pct(d.ctx.ritmo)}</span></div>` : ""}
-        ${d.ctx.cerrado ? "" : `<div class="cards cards-dos">${f.meta && quedan ? card("Necesitas por día", num(Math.ceil(f.falta / quedan)), f.falta ? `Quedan ${quedan} días` : "Ya llegaste") : ""}${card("A este ritmo cierras en", num(redondear(proyeccion(f.venta))), l.unidad)}</div>`}
+        ${d.ctx.cerrado ? "" : `<div class="cards cards-dos">${f.meta && quedan ? card("Necesitas por día", num(Math.ceil(f.falta / quedan)), f.falta ? `Quedan ${quedan} días hábiles` : "Ya llegaste") : ""}${card("A este ritmo cierras en", num(redondear(proyeccion(f.venta))), l.unidad)}</div>`}
         <h2>Qué puedes ganar</h2>${mis.map(window.Incentivos.item).join("") || nada("Este mes no tiene premios publicados.")}`,
       condiciones: () => `<h2>Condiciones de ${d.ctx.nombreMes.toLowerCase()}</h2>${listaCondiciones(l)}<h2>Productos que suman</h2>${[...l.productos, ...apoyos(l).flatMap((a) => a.productos)].map((p) => `<div class="item"><div><b>${esc(p[1] || "Código " + p[0])}</b><small>${esc(p[0])}</small></div></div>`).join("")}`,
       clientes: () => listaClientes(l, asesor)

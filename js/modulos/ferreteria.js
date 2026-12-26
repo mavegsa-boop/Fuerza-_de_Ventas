@@ -50,9 +50,10 @@ window.Ferreteria = (() => {
     const bimestres = [...new Set(E.datos.periodos.concat([[E.anio, E.mes]]).filter((p) => p[0] === E.anio).map((p) => Math.ceil(p[1] / 2)))].sort((a, b) => a - b);
     const filtros = (acc ? window.UI.filtrosPeriodo(E.anio, E.mes) : filtro("anio", "Año", E.anio, [...new Set(E.datos.periodos.map((p) => p[0]).concat(E.anio))].map((a) => [a, a])) + filtro("bimestre", "Bimestre", bim, bimestres.map((b) => [b, `${b} (${MESES[b * 2 - 1].slice(0, 3).toLowerCase()}. y ${MESES[b * 2].slice(0, 3).toLowerCase()}.)`])))
       + (equipo ? filtro("ferre-quien", "Asesor", quien, [["", "Todos"], ...d.responsables.map((r) => [r.asesor, r.nombre])]) : "");
-    const botones = E.puede("exportar") ? `<button type="button" class="boton" data-accion="exportar">Exportar Excel</button><button type="button" class="boton boton-azul" data-accion="imprimir">${acc ? "PDF del mes" : "PDF del bimestre"}</button>` : "";
+    const botones = E.puede("exportar") ? `<button type="button" class="boton" data-accion="exportar">Exportar Excel</button><button type="button" class="boton boton-azul" data-accion="imprimir">Exportar PDF</button>` : "";
     const lista = visibles();
-    c.innerHTML = window.App.cabecera("Ferretería", { botones }) + `<div class="filtros">${filtros}<span class="empuja"></span><span class="al-dia">Datos al ${fecha(d.ctx.fechaDatos)}</span></div>
+    const encabezado = `<div class="solo-impresion"><h1>Ferretería · ${acc ? "Accesorios" : "Metas ferreteras"} · ${acc ? d.ctx.nombreMes + " " + E.anio : "Bimestre " + d.bimestre + " " + E.anio}</h1></div>`;
+    c.innerHTML = window.App.cabecera("Ferretería", { botones }) + encabezado + `<div class="filtros">${filtros}<span class="empuja"></span><span class="al-dia">Datos al ${fecha(d.ctx.fechaDatos)}</span></div>
       ${chips("ferre-pestana", [["accesorios", "Accesorios (mensual)"], ["ferreteras", "Metas ferreteras (bimestral)"]], pestana)}
       ${lista.map((r) => (window.UI.esCelular() ? movil(r) : acc ? accesorios(r) : ferreteras(r))).join("") || nada(acc ? "No hay accesorios asignados." : "No tienes metas ferreteras asignadas.")}`;
   }

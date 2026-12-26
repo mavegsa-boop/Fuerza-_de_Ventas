@@ -116,3 +116,6 @@
 .razones legend { padding: 0 5px; font-size: 12px; font-weight: 600; }
 .razon { display: grid; grid-template-columns: 110px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 8px; }
 .tabla .crece.socio { min-width: 210px; }
+
+.solo-impresion { display: none; }
+.puestos .total { margin-top: 4px; border-top: 2px solid var(--texto); border-bottom: 0; font-weight: 600; }

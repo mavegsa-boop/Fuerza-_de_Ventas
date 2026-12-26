@@ -34,11 +34,11 @@ window.Metas = (() => {
     const asesores = d.asesores.filter((a) => !local || a.local === local);
     const suma = (l, f) => asesores.reduce((s, a) => s + (Number(f(l.id, a.asesor)) || 0), 0);
     return `<div class="tabla-marco"><table class="tabla tabla-metas"><thead>
-      <tr><th rowspan="2" class="n">#</th><th rowspan="2" class="crece fija">Asesor</th>${lineas.map((l) => `<th colspan="2"><button type="button" data-accion="metas-linea" data-valor="${l.id}">${esc(l.nombre)}</button></th>`).join("")}</tr>
-      <tr>${lineas.map(() => `<th class="num">Venta ${corto(ant.nombreMes)}</th><th class="num">Meta ${corto(d.nombreMes)}</th>`).join("")}</tr></thead><tbody>
-      ${asesores.map((a, i) => `<tr><td class="n">${i + 1}</td><td class="crece fija">${esc(a.nombre)}</td>${lineas.map((l) => `<td class="num gris">${num(d.ventas[l.id]?.[a.asesor] || 0, 0)}</td><td class="num">${entrada(l.id, a.asesor, a.nombre + ", " + l.nombre)}</td>`).join("")}</tr>`).join("")}</tbody>
-      <tfoot><tr><td></td><td class="fija">Suma</td>${lineas.map((l) => `<td class="num">${num(suma(l, (x, a) => d.ventas[x]?.[a]), 0)}</td><td class="num">${num(suma(l, valor), 0)}</td>`).join("")}</tr>
-      <tr><td></td><td class="fija">Meta grupal</td>${lineas.map((l) => `<td></td><td class="num">${entrada(l.id, "GRUPAL", "equipo, " + l.nombre)}</td>`).join("")}</tr></tfoot></table></div>
+      <tr><th rowspan="2" class="n">#</th><th rowspan="2" class="crece fija">Asesor</th>${lineas.map((l) => `<th colspan="3"><button type="button" data-accion="metas-linea" data-valor="${l.id}">${esc(l.nombre)}</button></th>`).join("")}</tr>
+      <tr>${lineas.map(() => `<th class="num">Venta ${corto(ant.nombreMes)}</th><th class="num" title="Promedio de los meses con ventas de este año">Prom. mensual</th><th class="num">Meta ${corto(d.nombreMes)}</th>`).join("")}</tr></thead><tbody>
+      ${asesores.map((a, i) => `<tr><td class="n">${i + 1}</td><td class="crece fija">${esc(a.nombre)}</td>${lineas.map((l) => `<td class="num gris">${num(d.ventas[l.id]?.[a.asesor] || 0, 0)}</td><td class="num gris">${num(d.promedios?.[l.id]?.[a.asesor] || 0, 0)}</td><td class="num">${entrada(l.id, a.asesor, a.nombre + ", " + l.nombre)}</td>`).join("")}</tr>`).join("")}</tbody>
+      <tfoot><tr><td></td><td class="fija">Suma</td>${lineas.map((l) => `<td class="num">${num(suma(l, (x, a) => d.ventas[x]?.[a]), 0)}</td><td class="num">${num(suma(l, (x, a) => d.promedios?.[x]?.[a]), 0)}</td><td class="num">${num(suma(l, valor), 0)}</td>`).join("")}</tr>
+      <tr><td></td><td class="fija">Meta grupal</td>${lineas.map((l) => `<td></td><td></td><td class="num">${entrada(l.id, "GRUPAL", "equipo, " + l.nombre)}</td>`).join("")}</tr></tfoot></table></div>
       <p class="gris nota">Sin meta grupal escrita, se usa la suma. Puedes pegar una columna copiada de Excel.</p>`;
   }
 

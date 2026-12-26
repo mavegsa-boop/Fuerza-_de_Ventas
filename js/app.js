@@ -87,6 +87,7 @@ window.App = (() => {
     contraer: () => { const c = document.body.classList.toggle("contraido"); localStorage.setItem("ffvv_menu", c ? "contraido" : ""); },
     limpiar: () => { E.local = E.asesor = ""; pintar(); },
     recargar: async () => { MODULOS.forEach((m) => m !== window.Metas && m.olvidar?.()); await esperar("Actualizando…", () => E.cargar(E.anio, E.mes, true)); pintar(); },
+    pdf: () => window.print(),
     exportar: () => { const x = actual.exportar(); window.Excel.descargar(`${x.nombre} ${E.datos.ctx.nombreMes} ${E.anio}`, x.hojas); toast("Excel descargado."); },
     presentar: () => document.documentElement.requestFullscreen?.().then(() => document.body.classList.add("presentando"), () => toast("Tu navegador no permite pantalla completa.", true))
   };
