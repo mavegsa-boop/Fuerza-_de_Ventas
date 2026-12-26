@@ -10,4 +10,6 @@
   .tabla th, .tabla td { padding: 4px 5px; }
   .celda-avance { min-width: 80px; grid-template-columns: minmax(36px, 1fr) 34px; }
   .responsable { break-inside: avoid; }
+  .solo-impresion { display: block !important; margin: 0 0 8px; }
+  .solo-impresion h1 { font-size: 15px; }
 }
