@@ -3,7 +3,15 @@ window.Proveedores = (() => {
   const { esc, num, soles, pct, fecha } = window.Formato;
   const { barra, estado, premio, card, tabla, chips, nada } = window.UI;
   const E = window.Estado;
+  const OCULTAS = ["MPM", "FIBATAPE"]; // No salen en Proveedores del asesor; sus premios siguen en Incentivos.
   let pestana = "avance", clientes = {};
+
+  // Líneas del asesor, con Innovación debajo de la línea que paga su bono. La gerencia ve todas.
+  function menu() {
+    if (E.puede("ver_equipo")) return E.datos.lineas;
+    const { ID, NOMBRE, datos } = window.Innovacion, base = datos(E.datos.usuario.asesor)?.linea.id;
+    return E.datos.lineas.filter((l) => !OCULTAS.includes(l.id)).flatMap((l) => (l.id === base ? [l, { id: ID, nombre: NOMBRE }] : [l]));
+  }
 
   const actual = () => window.App.sub() || "";
   const proyeccion = (v) => (E.datos.ctx.dia ? (v / E.datos.ctx.dia) * E.datos.ctx.diasMes : 0);
@@ -101,14 +109,15 @@ window.Proveedores = (() => {
   function listaLineas(c) {
     const asesor = E.datos.usuario.asesor;
     c.innerHTML = `<div class="angosto"><header class="cabecera"><h1>Proveedores</h1><span class="al-dia">${E.datos.ctx.nombreMes} ${E.anio}</span></header>
-      ${E.datos.lineas.map((l) => { const f = l.filas.find((x) => x.asesor === asesor); return `<a class="meta" href="#proveedores/${l.id}"><div class="fila-doble"><b>${esc(l.nombre)}</b>${f ? estado(f.estado) : ""}</div><div class="fila-doble gris"><span>${num(f?.venta || 0)} ${f?.meta ? "de " + num(f.meta) + " " : ""}${esc(l.unidad)}</span><span>${f?.puesto && l.conRanking ? "Puesto " + f.puesto : ""}</span></div></a>`; }).join("")}</div>`;
+      ${menu().map((l) => { if (l.id === window.Innovacion.ID) return window.Innovacion.fila(asesor); const f = l.filas.find((x) => x.asesor === asesor); return `<a class="meta" href="#proveedores/${l.id}"><div class="fila-doble"><b>${esc(l.nombre)}</b>${f ? estado(f.estado) : ""}</div><div class="fila-doble gris"><span>${num(f?.venta || 0)} ${f?.meta ? "de " + num(f.meta) + " " : ""}${esc(l.unidad)}</span><span>${f?.puesto && l.conRanking ? "Puesto " + f.puesto : ""}</span></div></a>`; }).join("")}</div>`;
   }
 
   function pintar(c) {
     const equipo = E.puede("ver_equipo");
     const [id, otro] = [actual(), window.App.sub(2)];
+    if (id === window.Innovacion.ID && (otro || !equipo)) return window.Innovacion.pintar(c, equipo ? otro : E.datos.usuario.asesor);
     const l = E.linea(id);
-    if (!equipo) return l ? vistaAsesor(c, l, E.datos.usuario.asesor) : listaLineas(c);
+    if (!equipo) return l && !OCULTAS.includes(id) ? vistaAsesor(c, l, E.datos.usuario.asesor) : listaLineas(c);
     const linea = l || E.datos.lineas[0];
     return otro ? vistaAsesor(c, linea, otro) : vistaEquipo(c, linea);
   }
@@ -119,7 +128,7 @@ window.Proveedores = (() => {
       ...E.filtrar(l.filas).map((f) => [f.puesto, f.nombre, f.local, f.venta, ...apoyos(l).map((a) => deApoyo(f, a)), f.meta, f.meta ? f.venta - f.meta : "", { pct: f.avance }, f.estado, f.premioRanking || ""])] }] };
   }
   return {
-    id: "proveedores", titulo: "Proveedores", icono: "proveedores", visible: () => true, pintar, exportar,
+    id: "proveedores", titulo: "Proveedores", icono: "proveedores", visible: () => true, pintar, exportar, menu,
     olvidar: () => { clientes = {}; },
     acciones: { "prov-pestana": (v) => { pestana = v; window.App.pintar(); } }
   };

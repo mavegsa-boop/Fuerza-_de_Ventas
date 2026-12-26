@@ -1,6 +1,6 @@
 // Service worker: red primero, copia guardada si no hay conexión.
 const PREFIJO = "ventas-";
-const CACHE = PREFIJO + "v3"; // Subir el número al cambiar la lista ARCHIVOS.
+const CACHE = PREFIJO + "v4"; // Subir el número al cambiar la lista ARCHIVOS.
 const ARCHIVOS = [
   "./",
   "css/base.css",
@@ -16,6 +16,7 @@ const ARCHIVOS = [
   "js/ui.js",
   "js/excel.js",
   "js/modulos/ingreso.js",
+  "js/modulos/innovacion.js",
   "js/modulos/inicio.js",
   "js/modulos/tablero.js",
   "js/modulos/proveedores.js",
