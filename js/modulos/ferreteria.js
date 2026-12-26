@@ -74,6 +74,6 @@ window.Ferreteria = (() => {
       bimestre: (v) => { const p = E.datos.periodos.filter((x) => x[0] === E.anio && Math.ceil(x[1] / 2) === Number(v)).map((x) => x[1]); return window.App.cambiarMes(E.anio, Math.max(...p, v * 2 - 1)); },
       "ferre-quien": (v) => { quien = v; window.App.pintar(); }
     },
-    acciones: { "ferre-pestana": (v) => { pestana = v; window.App.pintar(); }, imprimir: () => print() }
+    acciones: { "ferre-pestana": (v) => { pestana = v; window.App.pintar(); }, imprimir: () => window.Pdf.abrir({ titulo: "Ferretería", periodo: d.ctx.nombreMes + " " + E.anio, hojas: exportar().hojas }).then((ok) => { if (!ok) window.UI.toast("Permite las ventanas emergentes para abrir el PDF.", true); }) }
   };
 })();
