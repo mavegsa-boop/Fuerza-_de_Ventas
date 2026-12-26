@@ -27,7 +27,7 @@ window.Inicio = (() => {
   function pintar(c) {
     const d = E.datos, asesor = deAsesor(), propio = asesor === d.usuario.asesor;
     if (!asesor) { location.replace("#tablero"); return; }
-    const filas = d.lineas.map((l) => ({ l, f: l.filas.find((x) => x.asesor === asesor) })).filter((x) => x.f && (x.f.meta || SIN_META.includes(x.l.id)));
+    const filas = d.lineas.map((l) => ({ l, f: l.filas.find((x) => x.asesor === asesor) })).filter((x) => x.f && x.l.id !== window.Innovacion.ID && (x.f.meta || SIN_META.includes(x.l.id)));
     const base = window.Innovacion.datos(asesor)?.linea.id;
     const nombre = d.lineas.flatMap((l) => l.filas).find((f) => f.asesor === asesor)?.nombre || d.usuario.nombre;
     const pend = d.alertas.filter((a) => a.estado !== "ATENDIDA").length;

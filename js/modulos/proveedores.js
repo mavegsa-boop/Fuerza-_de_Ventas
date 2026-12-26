@@ -10,7 +10,7 @@ window.Proveedores = (() => {
   function menu() {
     if (E.puede("ver_equipo")) return E.datos.lineas;
     const { ID, NOMBRE, datos } = window.Innovacion, base = datos(E.datos.usuario.asesor)?.linea.id;
-    return E.datos.lineas.filter((l) => !OCULTAS.includes(l.id)).flatMap((l) => (l.id === base ? [l, { id: ID, nombre: NOMBRE }] : [l]));
+    return E.datos.lineas.filter((l) => !OCULTAS.includes(l.id) && l.id !== ID).flatMap((l) => (l.id === base ? [l, { id: ID, nombre: NOMBRE }] : [l]));
   }
 
   const actual = () => window.App.sub() || "";

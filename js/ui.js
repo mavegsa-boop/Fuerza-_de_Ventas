@@ -64,6 +64,8 @@ window.UI = (() => {
     const E = window.Estado;
     const l = E.datos.periodos.map((p) => p[0] * 12 + p[1] - 1);
     l.push(E.anio * 12 + E.mes - 1);
+    // En Metas se pueden preparar los 12 meses del año, aunque todavía no tengan ventas.
+    if (extra) for (let m = 1; m <= 12; m++) l.push(E.anio * 12 + m - 1);
     if (extra) l.push(Math.max(...l) + 1, Math.max(...l) + 2);
     return [...new Set(l)].sort((a, b) => a - b).map((x) => [Math.floor(x / 12), (x % 12) + 1]);
   }
