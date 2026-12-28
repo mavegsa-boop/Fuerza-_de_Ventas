@@ -6,7 +6,8 @@ window.App = (() => {
   const MODULOS = [window.Inicio, window.Tablero, window.Proveedores, window.Ranking, window.Incentivos, window.Metas, window.Ferreteria, window.SocioEtex, window.Alertas, window.Asesores];
   let actual = null, ruta = [];
 
-  const visibles = () => MODULOS.filter((m) => m.visible(E.datos.usuario));
+  // Si el SuperAdmin asignó módulos a la persona (columna modulos de USUARIOS), solo esos. Sin asignación, los de su rol.
+  const visibles = () => MODULOS.filter((m) => m.visible(E.datos.usuario) && (!E.datos.usuario.modulos || E.datos.usuario.modulos.includes(m.id)));
   const sub = (n = 1) => ruta[n] || "";
   // Admin y SuperAdmin empiezan en el tablero; el asesor, en su inicio.
   const portada = () => (E.puede("ver_equipo") ? "tablero" : visibles()[0].id);
