@@ -119,3 +119,11 @@
 
 .solo-impresion { display: none; }
 .puestos .total { margin-top: 4px; border-top: 2px solid var(--texto); border-bottom: 0; font-weight: 600; }
+
+/* Incentivos: total referencial arriba y dos cifras lado a lado en la tarjeta. */
+.total-ref { margin-left: auto; margin-right: 12px; text-align: right; line-height: 1.2; }
+.total-ref small { display: block; color: var(--gris); font-size: 11px; }
+.total-ref b { font-size: 16px; }
+.dos-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dos-campos span { display: block; color: var(--gris); font-size: 12px; }
+.dos-campos strong { font-size: 26px; line-height: 1.15; }
