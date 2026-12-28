@@ -5,7 +5,6 @@ window.Tablero = (() => {
   const E = window.Estado;
   let lineaMovil = "";
 
-  const COLUMNAS = 3; // Las primeras líneas con meta, según la columna orden de LINEAS. El resto está en Proveedores y en el Excel.
   const conMeta = () => E.datos.lineas.filter((l) => l.conMeta);
 
   function filas() {
@@ -27,7 +26,7 @@ window.Tablero = (() => {
 
   function cards() {
     const principal = conMeta()[0];
-    const lista = E.datos.lineas.filter((l) => l.conMeta || l.conRanking).slice(0, 5).map((l) => {
+    const lista = E.datos.lineas.filter((l) => l.conMeta || l.conRanking).map((l) => {
       const e = equipo(l);
       return e.meta ? card(l.nombre, pct(e.avance), `${num(e.venta, 0)} de ${num(e.meta, 0)} ${l.unidad}`) : card(l.nombre, `${num(e.venta, 0)} ${esc(l.unidad)}`, l.conMeta ? "Sin meta publicada" : "Sin meta, por ranking");
     });
@@ -39,7 +38,7 @@ window.Tablero = (() => {
   }
 
   function pintar(c) {
-    const d = E.datos, metas = esCelular() ? conMeta() : conMeta().slice(0, COLUMNAS), datos = filas(), l0 = metas[0];
+    const d = E.datos, metas = conMeta(), datos = filas(), l0 = metas[0];
     if (!l0) { c.innerHTML = window.App.cabecera("Tablero") + window.UI.nada("No hay productos con meta en la pestaña LINEAS."); return; }
     const lm = metas.find((l) => l.id === lineaMovil) || l0;
     const base = datos.slice().sort((a, b) => (a.l[l0.id].avance ?? 9) - (b.l[l0.id].avance ?? 9));
