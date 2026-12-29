@@ -80,7 +80,7 @@ window.Proveedores = (() => {
     const d = E.datos, f = l.filas.find((x) => x.asesor === asesor), ajeno = asesor !== d.usuario.asesor;
     if (!f) { c.innerHTML = nada("No hay datos de este asesor."); return; }
     const quedan = d.ctx.diasMes - d.ctx.dia;
-    const mis = (d.incentivos[asesor] || []).filter((i) => i.linea === l.id);
+    const mis = window.Incentivos.delAsesor(asesor).filter((i) => i.linea === l.id);
     const vistas = {
       avance: () => `<p class="gris sin-margen">${esc(l.nombre)}, ${d.ctx.nombreMes.toLowerCase()}</p>
         <p class="cifra">${num(f.venta)} <small>${f.meta ? "de " + num(f.meta) + " " : ""}${esc(l.unidad)}</small></p>
