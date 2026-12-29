@@ -13,6 +13,8 @@ window.Incentivos = (() => {
   // Si ya gana un puesto menor, falta la diferencia con ese premio.
   function delAsesor(asesor) {
     return (E.datos.incentivos[asesor] || []).filter((i) => !FUERA.includes(i.linea)).flatMap((i) => {
+      // Accesorios y metas ferreteras: falta hasta el rango más alto, no solo hasta el siguiente.
+      if (!i.logrado && i.tope > i.premio) return [{ ...i, premio: i.tope, detalle: `${i.detalle}. El máximo es ${soles(i.maximo)}` }];
       if (!/^Ranking/.test(i.concepto)) return [i];
       const l = E.linea(i.linea), mejor = l && l.reglas.filter((r) => r.tipo === "RANKING").sort((a, b) => b.premio - a.premio || a.desde - b.desde)[0];
       if (!mejor) return [i];
