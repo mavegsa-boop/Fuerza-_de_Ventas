@@ -9,8 +9,11 @@ window.App = (() => {
   // Si el SuperAdmin asignó módulos a la persona (columna modulos de USUARIOS), solo esos. Sin asignación, los de su rol.
   const visibles = () => MODULOS.filter((m) => m.visible(E.datos.usuario) && (!E.datos.usuario.modulos || E.datos.usuario.modulos.includes(m.id)));
   const sub = (n = 1) => ruta[n] || "";
-  // Admin y SuperAdmin empiezan en el tablero; el asesor, en su inicio.
-  const portada = () => (E.puede("ver_equipo") ? "tablero" : visibles()[0].id);
+  // Admin y SuperAdmin empiezan en el tablero; el asesor, en su inicio. Si no tienen ese módulo, en el primero de su menú.
+  function portada() {
+    const equipo = E.puede("ver_equipo"), lista = visibles().filter((m) => !(equipo && m.id === "inicio"));
+    return ((equipo && lista.find((m) => m.id === "tablero")) || lista[0])?.id;
+  }
 
   function menu() {
     const u = E.datos.usuario, pend = E.datos.alertas.filter((a) => a.estado !== "ATENDIDA").length;
@@ -48,7 +51,13 @@ window.App = (() => {
     if (!E.datos) return;
     ruta = location.hash.slice(1).split("/").map(decodeURIComponent);
     const m = visibles().find((x) => x.id === ruta[0]);
-    if (!m) { history.replaceState(null, "", "#" + portada()); return pintar(); }
+    if (!m) {
+      const id = portada();
+      if (id) { history.replaceState(null, "", "#" + id); return pintar(); }
+      actual = null;
+      $("#contenido").innerHTML = window.UI.nada("Tu usuario no tiene módulos asignados. Avisa a tu administrador.");
+      return menu();
+    }
     const cambio = actual !== m;
     actual = m;
     document.title = m.titulo + " | Fuerza de Ventas";
