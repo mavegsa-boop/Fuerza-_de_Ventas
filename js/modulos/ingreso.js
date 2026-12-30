@@ -27,8 +27,8 @@ window.Ingreso = (() => {
       boton.disabled = true;
       boton.classList.add("cargando");
       try {
-        await window.Api.ingresar(f.correo.value, f.clave.value);
-        await alEntrar();
+        const r = await window.Api.ingresar(f.correo.value, f.clave.value);
+        await alEntrar(r.datos);
       } catch (err) {
         error.textContent = err.message;
       } finally {

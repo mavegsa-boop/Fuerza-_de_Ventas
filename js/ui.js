@@ -137,10 +137,18 @@ window.UI = (() => {
     e.preventDefault();
   }
 
-  const card = (titulo, valor, detalle, clase = "") => `<div class="card ${clase}"><span>${esc(titulo)}</span><strong>${valor}</strong><small>${esc(detalle)}</small></div>`;
+  const card = (titulo, valor, detalle, clase = "", pie = "") => `<div class="card ${clase}"><span>${esc(titulo)}</span><strong>${valor}</strong><small>${esc(detalle)}</small>${pie}</div>`;
+  // % de variación contra el mes anterior. Con el mes en curso se compara hasta el mismo día; completo = contra todo el mes.
+  function variacion(ahora, antes, completo = false) {
+    const a = window.Estado.datos.ctx.anterior;
+    if (!a || !(antes > 0)) return "";
+    const v = Math.round((ahora / antes - 1) * 1000) / 10, mes = a.nombreMes.toLowerCase(), todo = completo || a.completo;
+    const signo = v > 0 ? "▲ +" : v < 0 ? "▼ " : "= ";
+    return `<small class="var ${v > 0 ? "var-sube" : v < 0 ? "var-baja" : ""}" title="${todo ? "Todo " + esc(mes) : `Del 1 al ${a.dia} de ${esc(mes)}`}: ${window.Formato.num(antes, 0)}"><b>${signo}${window.Formato.num(v, 1)}%</b> vs. ${todo ? "" : "1-" + a.dia + " "}${esc(mes.slice(0, 3))}</small>`;
+  }
   const chips = (accion, lista, actual) => `<div class="chips" role="tablist">${lista.map((c) => `<button type="button" role="tab" class="chip" aria-selected="${c[0] === actual}" data-accion="${accion}" data-valor="${esc(c[0])}">${esc(c[1])}</button>`).join("")}</div>`;
   const nada = (t) => `<p class="nada">${esc(t)}</p>`;
   const esCelular = () => matchMedia("(max-width: 820px)").matches;
 
-  return { $, toast, esperar, dialogo, estado, barra, premio, llegaste, filtro, filtrosPeriodo, mesValido, tabla, ordenar, tirar, card, chips, nada, esCelular };
+  return { $, toast, esperar, dialogo, estado, barra, premio, llegaste, filtro, filtrosPeriodo, mesValido, tabla, ordenar, tirar, card, variacion, chips, nada, esCelular };
 })();

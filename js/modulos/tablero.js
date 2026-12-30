@@ -1,7 +1,7 @@
 // Módulo Tablero: avance de todo el equipo, para Admin y SuperAdmin.
 window.Tablero = (() => {
   const { esc, num, pct } = window.Formato;
-  const { barra, estado, card, tabla, chips, esCelular } = window.UI;
+  const { barra, estado, card, variacion, tabla, chips, esCelular } = window.UI;
   const E = window.Estado;
   let lineaMovil = "";
 
@@ -27,8 +27,8 @@ window.Tablero = (() => {
   function cards() {
     const principal = conMeta()[0];
     const lista = E.datos.lineas.filter((l) => l.conMeta || l.conRanking).map((l) => {
-      const e = equipo(l);
-      return e.meta ? card(l.nombre, pct(e.avance), `${num(e.venta, 0)} de ${num(e.meta, 0)} ${l.unidad}`) : card(l.nombre, `${num(e.venta, 0)} ${esc(l.unidad)}`, l.conMeta ? "Sin meta publicada" : "Sin meta, por ranking");
+      const e = equipo(l), v = variacion(e.venta, E.filtrar(l.filas).reduce((s, f) => s + (f.anterior || 0), 0));
+      return e.meta ? card(l.nombre, pct(e.avance), `${num(e.venta, 0)} de ${num(e.meta, 0)} ${l.unidad}`, "", v) : card(l.nombre, `${num(e.venta, 0)} ${esc(l.unidad)}`, l.conMeta ? "Sin meta publicada" : "Sin meta, por ranking", "", v);
     });
     if (principal) {
       const v = E.filtrar(principal.filas).filter((f) => f.meta), c = v.filter((f) => f.estado === "CRITICO").length;

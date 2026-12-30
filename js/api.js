@@ -33,7 +33,7 @@ window.Api = (() => {
   }
 
   async function ingresar(correo, clave) {
-    const r = await pedir("ingresar", { correo, clave });
+    const r = await pedir("ingresar", { correo, clave, conDatos: true });
     token = r.token;
     localStorage.setItem(CLAVE, token);
     return r;

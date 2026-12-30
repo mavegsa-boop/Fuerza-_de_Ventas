@@ -1,7 +1,7 @@
 // Módulo Proveedores: el avance de una línea. El equipo completo para la gerencia; Mi avance, Condiciones y Mis clientes para el asesor.
 window.Proveedores = (() => {
   const { esc, num, soles, pct, fecha } = window.Formato;
-  const { barra, estado, premio, card, tabla, chips, nada } = window.UI;
+  const { barra, estado, premio, card, variacion, tabla, chips, nada } = window.UI;
   const E = window.Estado;
   const OCULTAS = ["MPM", "FIBATAPE"]; // No salen en Proveedores del asesor; sus premios siguen en Incentivos.
   let pestana = "avance", clientes = {};
@@ -55,6 +55,7 @@ window.Proveedores = (() => {
 
   function vistaEquipo(c, l) {
     const { ctx } = E.datos, e = l.equipo, filas = E.filtrar(l.filas);
+    const antes = (x) => l.filas.reduce((t, f) => t + (x(f) || 0), 0); // Mes anterior de todo el equipo, como las tarjetas.
     const cols = [{ id: "nombre", titulo: "Asesor", clase: "crece", valor: (f) => f.nombre, html: (f) => `<a href="#proveedores/${l.id}/${encodeURIComponent(f.asesor)}">${esc(f.nombre)}</a>` },
       { id: "venta", titulo: tituloVenta(l), clase: "num", valor: (f) => f.venta, html: (f) => num(f.venta) },
       ...apoyos(l).map((a) => ({ id: "apoyo-" + a.id, titulo: mayuscula(a.nombre), clase: "num", valor: (f) => deApoyo(f, a), html: (f) => num(deApoyo(f, a)) }))];
@@ -68,7 +69,7 @@ window.Proveedores = (() => {
     if (reglasMinimo(l).length) cols.push({ id: "minimo", titulo: "Mínimo para el premio", valor: (f) => textoMinimo(l, f), html: (f) => { const t = textoMinimo(l, f); return t === "Cumple" ? '<span class="llegaste">Cumple</span>' : `<span class="falta">${esc(t)}</span>`; } });
     if (l.conRanking) cols.push({ id: "premio", titulo: "Premio ranking", clase: "num", valor: (f) => f.premioRanking, html: (f) => (f.premioRanking ? soles(f.premioRanking) : "") });
     c.innerHTML = window.App.cabecera(l.nombre, { filtros: "periodo local", exportar: true, presentar: true }) + selector(l) +
-      `<div class="cards">${card(apoyos(l).length ? `${propia(l)} del mes` : "Venta del mes", num(e.venta, 0), l.unidad)}${apoyos(l).map((a) => card(`${mayuscula(a.nombre)} del mes`, num(l.filas.reduce((t, f) => t + deApoyo(f, a), 0), 0), a.unidad)).join("")}${e.meta ? card("Meta grupal", num(e.meta, 0), e.venta < e.meta ? "Faltan " + num(e.meta - e.venta, 0) : "Meta superada") + card("Avance", pct(e.avance), "Ritmo esperado " + pct(ctx.ritmo)) : ""}${ctx.cerrado ? "" : card("A este ritmo cierra en", num(redondear(proyeccion(e.venta)), 0), l.unidad)}</div>
+      `<div class="cards">${card(apoyos(l).length ? `${propia(l)} del mes` : "Venta del mes", num(e.venta, 0), l.unidad, "", variacion(e.venta, antes((f) => f.anterior)))}${apoyos(l).map((a) => card(`${mayuscula(a.nombre)} del mes`, num(l.filas.reduce((t, f) => t + deApoyo(f, a), 0), 0), a.unidad, "", variacion(l.filas.reduce((t, f) => t + deApoyo(f, a), 0), antes((f) => f.apoyosAnterior?.[a.id])))).join("")}${e.meta ? card("Meta grupal", num(e.meta, 0), e.venta < e.meta ? "Faltan " + num(e.meta - e.venta, 0) : "Meta superada") + card("Avance", pct(e.avance), "Ritmo esperado " + pct(ctx.ritmo)) : ""}${ctx.cerrado ? "" : card("A este ritmo cierra en", num(redondear(proyeccion(e.venta)), 0), l.unidad, "", variacion(proyeccion(e.venta), antes((f) => f.anteriorTotal), true))}</div>
       <div class="dos-columnas"><section>${tabla({ id: "prov", columnas: cols, filas, numerar: !l.conRanking })}</section>
       <aside><div class="titulo-lista"><h2>Condiciones de ${ctx.nombreMes.toLowerCase()}</h2></div>${listaCondiciones(l)}<h2 class="separado">Productos que suman</h2><p class="codigos">${productos(l)}</p></aside></div>`;
   }

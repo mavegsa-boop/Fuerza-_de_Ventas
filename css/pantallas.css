@@ -45,9 +45,10 @@
 .angosto > .botonera { margin-bottom: 14px; }
 .medio { max-width: 760px; }
 .cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-.card { flex: 1 1 170px; max-width: 240px; display: grid; gap: 1px; padding: 11px 15px; border: 1px solid var(--linea); border-radius: 12px; }
+.card { flex: 1 1 170px; max-width: 240px; display: grid; align-content: start; gap: 1px; padding: 11px 15px; border: 1px solid var(--linea); border-radius: 12px; }
 .card span { color: var(--gris); font-size: 12px; }
 .card strong { font-size: 22px; line-height: 1.25; letter-spacing: -.02em; }
+.var { margin-top: 3px; color: var(--gris); } .var b { font-weight: 600; } .var-sube b { color: var(--verde); } .var-baja b { color: var(--rojo); }
 .card-critica strong { color: var(--rojo); }
 .cards-dos { margin: 16px 0 0; } .cards-dos .card { max-width: none; }
 .dos-columnas { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 26px; align-items: start; }

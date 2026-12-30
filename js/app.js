@@ -62,13 +62,16 @@ window.App = (() => {
   async function cambiarMes(anio, mes) {
     await esperar("Cargando…", () => E.cargar(Number(anio), window.UI.mesValido(anio, mes)));
     pintar();
+    E.adelantar();
   }
 
-  async function entrar() {
-    await E.cargar();
+  // Al ingresar, los datos llegan junto con la sesión; con la sesión ya abierta se piden aquí.
+  async function entrar(datos) {
+    if (datos) E.poner(datos); else await E.cargar();
     $("#ingreso").innerHTML = "";
     document.body.className = localStorage.getItem("ffvv_menu") === "contraido" ? "contraido" : "";
     pintar();
+    if (E.puede("ver_equipo")) E.adelantar();
   }
 
   function salir() {
