@@ -34,7 +34,7 @@ window.Ranking = (() => {
     // Totales de la tabla: venta, segunda condición y premios que se pagan.
     const suma = (x) => filas.reduce((s, f) => s + (x(f) || 0), 0);
     const total = `<li class="total"><span class="puesto"></span><span class="crece">Total (${filas.length} asesores)</span><span class="cantidad">${num(suma((f) => f.venta))}</span>${apoyo ? `<span class="puesto-apoyo">${num(suma((f) => f.apoyos?.[apoyo.id]))}</span>` : ""}<span class="puesto-premio">${soles(suma((f) => f.premioRanking))}</span></li>`;
-    c.innerHTML = (equipo ? window.App.cabecera("Ranking", { filtros: "periodo local", presentar: true, botones: `<button type="button" class="boton" data-accion="pdf">Exportar PDF</button>` }) + `<div class="solo-impresion"><h1>Ranking · ${esc(l.nombre)} · ${esc(E.datos.ctx.nombreMes)} ${E.anio}</h1></div>` : "") + `<div class="angosto">
+    c.innerHTML = (equipo ? window.App.cabecera("Ranking", { filtros: "periodo local", exportar: true, presentar: true, botones: `<button type="button" class="boton" data-accion="pdf">Exportar PDF</button>` }) + `<div class="solo-impresion"><h1>Ranking · ${esc(l.nombre)} · ${esc(E.datos.ctx.nombreMes)} ${E.anio}</h1></div>` : "") + `<div class="angosto">
       ${equipo ? "" : `<header class="cabecera"><h1>Ranking</h1><span class="al-dia">${E.datos.ctx.fechaDatos ? "Al " + fecha(E.datos.ctx.fechaDatos) : "Sin ventas cargadas"}</span></header>`}
       ${chips("ranking-linea", lineas.map((x) => [x.id, x.nombre.split(" +")[0]]), l.id)}
       ${avisoGrupal(l)}
